@@ -1,0 +1,30 @@
+% !TeX program = pdflatex
+\documentclass[a4paper]{article}
+
+% ====== PREAMBLE ======
+\input{preamble/packages}
+\input{preamble/format}
+\input{preamble/header_footer}
+\input{preamble/acronyms_symbols}
+
+\begin{document}
+
+\input{content/titlepage}
+
+\pagebreak
+\tableofcontents
+\pagebreak
+\include{content/member_list.tex}
+
+% ====== MAIN CONTENT (one file per service, same order as scripts/run_demo.sh) ======
+\input{content/overview}
+\input{content/etcd}
+\input{content/kafka}
+\input{content/images}
+\input{content/server}
+\input{content/agent}
+\input{content/analyze}
+\input{content/e2e}
+\input{content/conclusion}
+
+\end{document}

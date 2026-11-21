@@ -1,0 +1,6 @@
++ kubectl exec kafka-0 -n kafka -- kafka-topics.sh --create --topic test-topic
+@@Created topic test-topic.@@
++ kubectl exec kafka-0 -n kafka -- kafka-topics.sh --describe
+Topic: test-topic	TopicId: XW1leQMeTB-xzuXeEXtvKA	PartitionCount: 2	ReplicationFactor: 2	
+@@	Topic: test-topic	Partition: 0	Leader: 1	Replicas: 1,0	Isr: 1,0@@
+@@	Topic: test-topic	Partition: 1	Leader: 0	Replicas: 0,1	Isr: 0,1@@

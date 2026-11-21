@@ -1,0 +1,9 @@
++ kubectl apply -f https://raw.githubusercontent.com/rancher/local-path-provisioner/master/deploy/local-path-storage.yaml
+@@deployment.apps/local-path-provisioner created@@
+@@storageclass.storage.k8s.io/local-path created@@
++ kubectl create namespace kafka
+@@namespace/kafka created@@
+NAME         PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+@@local-path   rancher.io/local-path   Delete          WaitForFirstConsumer   false                  0s@@
+NAME    STATUS   AGE
+@@kafka   Active   0s@@

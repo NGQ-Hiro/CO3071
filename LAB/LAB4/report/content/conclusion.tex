@@ -1,0 +1,37 @@
+\section{Problems and Conclusion}
+\subsection{Problems and how we fixed them}
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{4.5cm}|p{4cm}|p{5cm}|}
+\hline
+\textbf{Problem / error} & \textbf{Cause} & \textbf{Fix} \\
+\hline
+Lab 1 Kafka was in another namespace & The old yaml had no \texttt{kafka} namespace & Add the namespace to the yaml and apply it first \\
+\hline
+No Docker on the master VM & The master VM only has containerd & Build on the Mac (arm64), \texttt{docker save}, \texttt{scp}, \texttt{ctr images import} on both nodes \\
+\hline
+\texttt{pkg\_resources} not found in the image & New \texttt{setuptools} no longer has it & Pin an older \texttt{setuptools} in the Dockerfile \\
+\hline
+Agent pod did not start the program & \texttt{args} was set without \texttt{command} & Set both \texttt{command} and \texttt{args} \\
+\hline
+Old pod stays \texttt{Terminating} & Python as PID 1 ignores SIGTERM & Wait for the grace period; read logs from the newest pod \\
+\hline
+New image not used after import & Same tag \texttt{:0.1} was reused & Use a new tag for each build (now \texttt{:0.3}) \\
+\hline
+\texttt{sudo} failed over ssh & \texttt{sudo} needs a terminal & Run with \texttt{ssh -t} in a real terminal \\
+\hline
+No "alive" line in the server log & The server logs only when the state changes & Stop the agents, restart the server, start the agents \\
+\hline
+\end{tabular}
+\caption{Problems during the lab}
+\end{table}
+
+\subsection{Conclusion}
+We built the full monitor: agents send metrics over gRPC to the server, the server puts them in Kafka, and the analyze app shows them on a web page.
+\begin{itemize}
+\item etcd: the agent watches its config key, so a new config applies at once without a restart. A bad config is ignored.
+\item etcd lease: the heartbeat key expires after 5 s, so the server knows when an agent is dead.
+\item Kafka works as a buffer between the server and the analyze app.
+\item StatefulSet gives each agent a stable name, used as hostname and etcd key.
+\item Plugins: the dedup plugin drops repeated values, so less data goes over the network.
+\end{itemize}

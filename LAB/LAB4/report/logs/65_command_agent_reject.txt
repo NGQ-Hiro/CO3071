@@ -1,0 +1,4 @@
+$ echo {id: bad00001, hostname: monitor-agent-2, name: rm} | kafka-console-producer --topic commands
+$ sleep 8
+$ kubectl logs -n monitor pod/monitor-server-5bf694df8-g46cw --since-time=2026-11-14T14:27:44Z
+@@[monitor-agent-2] result 1262889c exit=127: not allowed: rm@@

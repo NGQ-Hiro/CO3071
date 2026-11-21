@@ -1,0 +1,24 @@
+--- agents down, wait for the 5 s leases to end
+$ kubectl scale sts/monitor-agent -n monitor --replicas=0
+statefulset.apps/monitor-agent scaled
+$ sleep 10
+--- restart the server (it now knows no agent)
+$ kubectl rollout restart deploy/monitor-server -n monitor
+deployment.apps/monitor-server restarted
+$ kubectl rollout status deploy/monitor-server -n monitor --timeout=180s
+Waiting for deployment "monitor-server" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "monitor-server" rollout to finish: 1 old replicas are pending termination...
+deployment "monitor-server" successfully rolled out
+--- agents up: each one creates its heartbeat key
+$ kubectl scale sts/monitor-agent -n monitor --replicas=3
+statefulset.apps/monitor-agent scaled
+$ kubectl rollout status sts/monitor-agent -n monitor --timeout=300s
+Waiting for 3 pods to be ready...
+Waiting for 2 pods to be ready...
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 3 new pods have been updated...
+$ sleep 10
+$ kubectl logs -n monitor pod/monitor-server-5bf694df8-g46cw | grep -E 'alive|DEAD'
+@@2026-11-14 14:02:42,483 heartbeat agent monitor-agent-0 is alive@@
+@@2026-11-14 14:02:42,647 heartbeat agent monitor-agent-1 is alive@@
+@@2026-11-14 14:02:42,709 heartbeat agent monitor-agent-2 is alive@@

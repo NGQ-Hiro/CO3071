@@ -1,0 +1,45 @@
+\DeclareMathOperator{\arccot}{arccot}
+\captionsetup[table]{name=Table}
+\captionsetup[figure]{name=Figure}
+\addbibresource{citations.bib}
+
+\hypersetup{urlcolor=blue,linkcolor=black,citecolor=black,colorlinks=true}
+\usetikzlibrary{arrows,snakes,backgrounds}
+
+\definecolor{mathblue}{RGB}{0,114,188}
+\newtheorem{theorem}{{\bf Theorem}}
+\newtheorem{property}{{\bf Property}}
+\newtheorem{proposition}{{\bf Proposition}}
+\newtheorem{corollary}[proposition]{{\bf Corollary}}
+\newtheorem{lemma}[proposition]{{\bf Lemma}}
+
+\AtBeginDocument{\renewcommand{\listfigurename}{Danh sách hình}}
+\AtBeginDocument{\renewcommand{\listtablename}{Danh sách bảng}}
+\AtBeginDocument{\renewcommand*\contentsname{Mục lục}}
+\AtBeginDocument{\renewcommand*\refname{Tài liệu tham khảo}}
+
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{4}
+
+% Enable subsubsubsection
+\makeatletter
+\newcounter {subsubsubsection}[subsubsection]
+\renewcommand\thesubsubsubsection{\thesubsubsection .\@alph\c@subsubsubsection}
+\newcommand\subsubsubsection{\@startsection{subsubsubsection}{4}{\z@}%
+                                     {-3.25ex\@plus -1ex \@minus -.2ex}%
+                                     {1.5ex \@plus .2ex}%
+                                     {\normalfont\normalsize\bfseries}}
+\newcommand*\l@subsubsubsection{\@dottedtocline{3}{10.0em}{4.1em}}
+\makeatother
+
+% ====== LOG / SCREENSHOT HELPERS ======
+\renewcommand{\lstlistingname}{Log}
+\lstset{basicstyle=\ttfamily\scriptsize, breaklines=true, frame=single,
+  columns=fullflexible, keepspaces=true, showstringspaces=false, inputencoding=utf8, extendedchars=false,
+  backgroundcolor=\color{black!4}, rulecolor=\color{black!35}, captionpos=b,
+  % text between @@ ... @@ in logs/*.txt is the proof line: shown bold green
+  moredelim=**[is][\color{green!45!black}\bfseries]{@@}{@@}}
+% \logfile{file in logs/}{caption}  -> paste raw terminal output into logs/<file>
+\newcommand{\logfile}[2]{\IfFileExists{logs/#1}{\lstinputlisting[caption={#2}]{logs/#1}}{\fbox{\texttt{TODO: logs/\detokenize{#1}}}}}
+% \shot{file in images/}{caption}  -> screenshot
+\newcommand{\shot}[2]{\IfFileExists{images/#1}{\begin{figure}[H]\centering\includegraphics[width=.9\textwidth]{images/#1}\caption{#2}\end{figure}}{\fbox{\texttt{TODO: images/\detokenize{#1}}}}}

@@ -1,0 +1,8 @@
+$ kubectl exec -n etcd etcd-0 -- etcdctl --endpoints=http://127.0.0.1:2379 endpoint health
+@@http://127.0.0.1:2379 is healthy: successfully committed proposal: took = 106.249145ms@@
+$ kubectl exec -n etcd etcd-0 -- etcdctl --endpoints=http://127.0.0.1:2379 put /monitor/test hello
+OK
+$ kubectl exec -n etcd etcd-0 -- etcdctl --endpoints=http://127.0.0.1:2379 get /monitor/test --print-value-only
+@@hello@@
+$ kubectl exec -n etcd etcd-0 -- etcdctl --endpoints=http://127.0.0.1:2379 del /monitor/test
+1

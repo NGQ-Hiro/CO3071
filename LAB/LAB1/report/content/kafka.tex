@@ -1,0 +1,23 @@
+\section{Apache Kafka on Kubernetes}
+\subsection{Storage and namespace}
+\logfile{kafka_01_storage_ns.txt}{local-path StorageClass and namespace kafka}
+\noindent The \texttt{local-path} StorageClass and the namespace \texttt{kafka} are created.
+
+\subsection{Deploy Kafka (2 brokers)}
+\logfile{kafka_02_apply.txt}{kubectl apply -f kafka.yaml}
+\noindent The ConfigMap, headless Service and StatefulSet are created. The YAML is in \texttt{kafka.yaml}.
+\logfile{kafka_03_pods.txt}{kubectl get pods -n kafka -o wide}
+\noindent \texttt{kafka-0} and \texttt{kafka-1} are \texttt{Running}, one on each node, and both volumes are \texttt{Bound}.
+
+\subsection{Create a topic}
+\logfile{kafka_04_topic.txt}{kafka-topics.sh --create}
+\noindent Topic \texttt{test-topic} is created with 2 partitions and 2 replicas; both brokers are in the in-sync replicas (\texttt{Isr: 1,0} and \texttt{0,1}).
+
+\subsection{Producer and consumer test}
+Add the pod IPs to \texttt{/etc/hosts}, create the Python venv and install \texttt{confluent\_kafka}.
+\logfile{kafka_05_hosts_venv.txt}{/etc/hosts entries and Python venv setup}
+\noindent Python \texttt{3.10}, \texttt{confluent-kafka} is installed, and both broker names resolve to their pod IPs.
+\logfile{kafka_06_producer.txt}{Producer output}
+\noindent 10 messages are delivered, spread over partitions 0 and 1.
+\logfile{kafka_07_consumer.txt}{Consumer output}
+\noindent The consumer in group \texttt{test-group} reads the messages from both partitions with their offsets.

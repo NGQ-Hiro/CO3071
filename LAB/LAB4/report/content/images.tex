@@ -1,0 +1,6 @@
+\section{Container images}
+There is no registry. The master VM has no Docker. We build the images on the Mac (linux/arm64), copy the tar file to both VMs and import it into containerd on both nodes.
+\logfile{30_images_build.txt}{docker build for the three images}
+\noindent The images \texttt{monitor-agent:0.3}, \texttt{monitor-server:0.3} and \texttt{analyze-app:0.3} exist.
+\logfile{31_images_import.txt}{Import into containerd on master and worker}
+\noindent All three images are visible in the \texttt{k8s.io} namespace of containerd on both nodes.

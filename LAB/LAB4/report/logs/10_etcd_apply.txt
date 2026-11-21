@@ -1,0 +1,4 @@
+$ kubectl apply -f etcd/etcd.yaml
+@@namespace/etcd created@@
+@@service/etcd-service created@@
+@@statefulset.apps/etcd created@@

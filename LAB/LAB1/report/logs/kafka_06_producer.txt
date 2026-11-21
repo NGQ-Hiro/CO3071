@@ -1,0 +1,10 @@
+@@Message delivered to test-topic [1]@@
+@@Message delivered to test-topic [1]@@
+@@Message delivered to test-topic [1]@@
+@@Message delivered to test-topic [1]@@
+@@Message delivered to test-topic [0]@@
+@@Message delivered to test-topic [0]@@
+@@Message delivered to test-topic [0]@@
+@@Message delivered to test-topic [0]@@
+@@Message delivered to test-topic [0]@@
+@@Message delivered to test-topic [0]@@

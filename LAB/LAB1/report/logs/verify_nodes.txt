@@ -1,0 +1,4 @@
+$ kubectl get nodes
+NAME     STATUS   ROLES           AGE     VERSION
+@@master   Ready    control-plane   6m42s   v1.34.12@@
+@@worker   Ready    <none>          83s     v1.34.12@@

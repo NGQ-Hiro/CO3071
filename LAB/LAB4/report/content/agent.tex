@@ -1,0 +1,27 @@
+\section{Monitor agent}
+\subsection{Deploy}
+\logfile{50_agent_deploy.txt}{Deploy the monitor-agent StatefulSet}
+\noindent Three agent pods are \texttt{Running}. The pod name is the hostname and the etcd key name.
+\logfile{51_agent_config_log.txt}{Agent log: config read from etcd, plugin loaded}
+\noindent The agent read its config from etcd and loaded the plugin.
+
+\subsection{Heartbeat}
+\logfile{52_etcd_heartbeat.txt}{Heartbeat keys in etcd (lease TTL 5 s)}
+\noindent Each agent writes its own key under \texttt{/monitor/heartbeat/}.
+\logfile{53_server_alive.txt}{Server log: it watches the heartbeat prefix}
+\noindent The server sees all three agents as alive.
+
+\subsection{Metrics reach Kafka}
+\logfile{54_kafka_metrics.txt}{kafka-console-consumer on topic metrics}
+\noindent Metrics sent by the agents over gRPC are in the topic \texttt{metrics}.
+
+\subsection{Plugin: drop repeated values}
+\logfile{57_plugin_dedup.txt}{Agent log after the config is restored (DedupPlugin on)}
+\noindent The plugin keeps a value only if it differs from the last one sent for that metric. Each round logs how many values were kept and how many were dropped, so less data goes over the network.
+
+\subsection{Live config update (no restart)}
+\logfile{55_config_live.txt}{Change interval to 2 in etcd}
+\noindent The agent logs the new config at once. The pod is not restarted.
+\shot{config_live_agent0.png}{Web page after the config change: monitor-agent-0 sends only CPU and memory, every 2 s}
+\logfile{56_config_bad.txt}{Write a bad config}
+\noindent The agent ignores the bad config, keeps running, and the good config is restored.

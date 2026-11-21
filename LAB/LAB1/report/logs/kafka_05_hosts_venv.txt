@@ -1,0 +1,10 @@
+$ python3.10 --version
+@@Python 3.10.22@@
+$ python3.10 -m venv ~/dissys && source ~/dissys/bin/activate
+$ pip install confluent_kafka
+@@confluent-kafka   2.16.0@@
+pip               26.2.2
+
+$ tail -2 /etc/hosts
+@@10.244.171.68 kafka-0 kafka-0.kafka-service.kafka.svc.cluster.local@@
+@@10.244.219.70 kafka-1 kafka-1.kafka-service.kafka.svc.cluster.local@@

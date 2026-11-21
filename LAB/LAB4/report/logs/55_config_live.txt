@@ -1,0 +1,8 @@
+$ kubectl exec -n etcd etcd-0 -- etcdctl --endpoints=http://127.0.0.1:2379 put /monitor/config/monitor-agent-0 {"interval": 2, "metrics": ["cpu", "memory"], "plugins": []}
+OK
+$ sleep 4
+$ kubectl logs -n monitor monitor-agent-0 --since-time=2026-11-14T14:02:57Z
+@@2026-11-14 14:02:57,689 config config now: {'interval': 2, 'metrics': ['cpu', 'memory'], 'plugins': []}@@
+--- restore
+$ kubectl exec -n etcd etcd-0 -- etcdctl --endpoints=http://127.0.0.1:2379 put /monitor/config/monitor-agent-0 {"interval": 5, "metrics": ["cpu", "memory", "disk read", "disk write", "net in", "net out"], "plugins": ["plugins.dedup.DedupPlugin"]}
+OK

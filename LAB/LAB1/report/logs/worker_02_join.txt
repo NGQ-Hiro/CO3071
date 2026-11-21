@@ -1,0 +1,5 @@
+[preflight] Running pre-flight checks
+@@[kubelet-check] The kubelet is healthy after 504.42499ms@@
+@@This node has joined the cluster:@@
+* Certificate signing request was sent to apiserver and a response was received.
+* The Kubelet was informed of the new secure connection details.

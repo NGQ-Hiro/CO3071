@@ -1,0 +1,21 @@
+$ kubectl apply -f analyze-app/k8s.yaml
+namespace/monitor unchanged
+deployment.apps/analyze-app configured
+service/analyze-app unchanged
+$ kubectl rollout status deploy/analyze-app -n monitor --timeout=180s
+Waiting for deployment "analyze-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "analyze-app" rollout to finish: 1 old replicas are pending termination...
+deployment "analyze-app" successfully rolled out
+$ kubectl get pods,svc -n monitor -o wide
+NAME                                 READY   STATUS        RESTARTS   AGE   IP               NODE     NOMINATED NODE   READINESS GATES
+pod/analyze-app-754cd9b8f7-xdvbh     1/1     Terminating   0          10m   10.244.171.99    worker   <none>           <none>
+@@pod/analyze-app-7cb768f7d4-7gk4z     1/1     Running       0          0s    10.244.171.116   worker   <none>           <none>@@
+pod/monitor-agent-0                  1/1     Running       0          46s   10.244.171.115   worker   <none>           <none>
+pod/monitor-agent-1                  1/1     Running       0          46s   10.244.219.88    master   <none>           <none>
+pod/monitor-agent-2                  1/1     Running       0          46s   10.244.219.89    master   <none>           <none>
+pod/monitor-server-5bf694df8-g46cw   1/1     Running       0          47s   10.244.171.114   worker   <none>           <none>
+
+NAME                     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE   SELECTOR
+service/analyze-app      NodePort    10.102.20.164   <none>        8080:30080/TCP   32m   app=analyze-app
+service/monitor-agent    ClusterIP   None            <none>        9999/TCP         34m   app=monitor-agent
+service/monitor-server   ClusterIP   10.111.3.249    <none>        50051/TCP        46m   app=monitor-server

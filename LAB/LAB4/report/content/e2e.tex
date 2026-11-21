@@ -1,0 +1,19 @@
+\section{End-to-end tests}
+\subsection{Command flow}
+Browser form $\rightarrow$ Kafka \texttt{commands} $\rightarrow$ server $\rightarrow$ gRPC $\rightarrow$ agent $\rightarrow$ result in the server log.
+\logfile{62_command_ok.txt}{POST /command uptime to monitor-agent-0}
+\noindent The command is accepted (HTTP 200), and the server prints the result from the agent with \texttt{exit=0}.
+\logfile{64_command_three.txt}{The three commands sent to monitor-agent-1}
+\noindent We send \texttt{uptime}, \texttt{date} and \texttt{hostname} to \texttt{monitor-agent-1} only. Each result comes back from that agent: its uptime and load, its clock (UTC), and its own name. The other agents do not run the command.
+\logfile{63_command_rejected.txt}{POST /command with a name that is not allowed}
+\noindent A command that is not in the allow-list (\texttt{uptime}, \texttt{date}, \texttt{hostname}) is rejected with HTTP 400.
+\logfile{65_command_agent_reject.txt}{Bad command written straight into Kafka, skipping the web check}
+\noindent This is the second check. We write \texttt{rm} directly into the topic \texttt{commands}, so the web page cannot stop it. The server forwards it, but the agent refuses it and answers \texttt{exit=127 not allowed}. Nothing is run on the pod.
+
+\subsection{Agent goes down}
+\logfile{70_agent_down.txt}{Scale agents 3 to 2 to 3}
+\noindent When \texttt{monitor-agent-2} stops, the heartbeat key ends after 5 s and the server logs \texttt{DEAD}. When the pod comes back, the server logs \texttt{alive} again.
+
+\subsection{Final state}
+\logfile{80_summary.txt}{kubectl get pods -A (monitor, etcd, kafka)}
+\noindent All 9 pods are \texttt{Running}: 3 agents, server, analyze app, etcd, 3 Kafka brokers.

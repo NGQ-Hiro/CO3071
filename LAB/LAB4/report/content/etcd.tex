@@ -1,0 +1,14 @@
+\section{etcd (config and heartbeat)}
+\subsection{Deploy}
+\logfile{10_etcd_apply.txt}{kubectl apply -f etcd/etcd.yaml}
+\noindent The namespace, headless Service and StatefulSet are created.
+\logfile{11_etcd_ready.txt}{kubectl get pods -n etcd -o wide}
+\noindent \texttt{etcd-0} is \texttt{Running}.
+
+\subsection{Read and write test}
+\logfile{12_etcd_kv.txt}{etcdctl: endpoint health, put, get, del}
+\noindent The endpoint is healthy and the value we wrote (\texttt{hello}) comes back.
+
+\subsection{Seed the agent configuration}
+\logfile{13_etcd_config.txt}{etcdctl put /monitor/config/<pod>}
+\noindent One config key exists for each agent pod: \texttt{monitor-agent-0}, \texttt{-1}, \texttt{-2}.

@@ -1,0 +1,4 @@
++ kubectl apply -f kafka.yaml
+@@configmap/kafka-config created@@
+@@service/kafka-service created@@
+@@statefulset.apps/kafka created@@

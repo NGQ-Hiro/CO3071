@@ -1,0 +1,53 @@
+--- master
+$ sudo ctr -n k8s.io images import /tmp/lab4-images.tar
+docker.io/library/monitor agent:0.1     	saved	
+application/vnd.oci.image.index.v1+json sha256:90739b2fec37524c6c45b891e6b128e37fbc421600db39a6a3b73b2c0304527e
+Importing	elapsed: 1.8 s	total:   0.0 B	(0.0 B/s)	
+[1A[2K[1A[2K[1A[2Kdocker.io/library/monitor agent:0.1     	saved	
+docker.io/library/monitor server:0.1    	saved	
+application/vnd.oci.image.index.v1+json sha256:90739b2fec37524c6c45b891e6b128e37fbc421600db39a6a3b73b2c0304527e
+application/vnd.oci.image.index.v1+json sha256:01605a4583f0e231ed5a290790c12ad178638bde52fbdbf85471bf7ef2c8f49e
+Importing	elapsed: 1.8 s	total:   0.0 B	(0.0 B/s)	
+[1A[2K[1A[2K[1A[2K[1A[2K[1A[2Kdocker.io/library/monitor agent:0.1     	saved	
+docker.io/library/monitor server:0.1    	saved	
+docker.io/library/analyze app:0.1       	saved	
+application/vnd.oci.image.index.v1+json sha256:90739b2fec37524c6c45b891e6b128e37fbc421600db39a6a3b73b2c0304527e
+application/vnd.oci.image.index.v1+json sha256:01605a4583f0e231ed5a290790c12ad178638bde52fbdbf85471bf7ef2c8f49e
+application/vnd.oci.image.index.v1+json sha256:4bbb47a2f1da08029b2815efb3bd602e8800c416cd681c6ad8444623d545d0ab
+Importing	elapsed: 1.8 s	total:   0.0 B	(0.0 B/s)	
+--- worker
+$ scp /tmp/lab4-images.tar worker:/tmp/lab4-images.tar
+$ ssh -t worker sudo ctr -n k8s.io images import /tmp/lab4-images.tar
+[sudo] password for hieu: 
+docker.io/library/monitor agent:0.1     	saved	
+application/vnd.oci.image.index.v1+json sha256:90739b2fec37524c6c45b891e6b128e37fbc421600db39a6a3b73b2c0304527e
+Importing	elapsed: 4.1 s	total:   0.0 B	(0.0 B/s)	
+[1A[2K[1A[2K[1A[2Kdocker.io/library/monitor agent:0.1     	saved	
+docker.io/library/monitor server:0.1    	saved	
+application/vnd.oci.image.index.v1+json sha256:90739b2fec37524c6c45b891e6b128e37fbc421600db39a6a3b73b2c0304527e
+application/vnd.oci.image.index.v1+json sha256:01605a4583f0e231ed5a290790c12ad178638bde52fbdbf85471bf7ef2c8f49e
+Importing	elapsed: 4.1 s	total:   0.0 B	(0.0 B/s)	
+[1A[2K[1A[2K[1A[2K[1A[2K[1A[2Kdocker.io/library/monitor agent:0.1     	saved	
+docker.io/library/monitor server:0.1    	saved	
+docker.io/library/analyze app:0.1       	saved	
+application/vnd.oci.image.index.v1+json sha256:90739b2fec37524c6c45b891e6b128e37fbc421600db39a6a3b73b2c0304527e
+application/vnd.oci.image.index.v1+json sha256:01605a4583f0e231ed5a290790c12ad178638bde52fbdbf85471bf7ef2c8f49e
+application/vnd.oci.image.index.v1+json sha256:4bbb47a2f1da08029b2815efb3bd602e8800c416cd681c6ad8444623d545d0ab
+Importing	elapsed: 4.1 s	total:   0.0 B	(0.0 B/s)	
+Connection to worker closed.
+--- check on master
+@@docker.io/library/analyze-app:0.1@@
+@@docker.io/library/monitor-agent:0.1@@
+@@docker.io/library/monitor-server:0.1@@
+--- check on worker
+[sudo] password for hieu: 
+
+
+Sorry, try again.
+[sudo] password for hieu: 
+Sorry, try again.
+[sudo] password for hieu: 
+@@docker.io/library/analyze-app:0.1@@
+@@docker.io/library/monitor-agent:0.1@@
+@@docker.io/library/monitor-server:0.1@@
+Connection to worker closed.

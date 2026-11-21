@@ -1,0 +1,14 @@
+$ kubectl exec -n etcd etcd-0 -- etcdctl --endpoints=http://127.0.0.1:2379 put /monitor/config/monitor-agent-0 this is not json
+OK
+$ sleep 3
+$ kubectl logs -n monitor monitor-agent-0 --since-time=2026-11-14T14:03:01Z
+2026-11-14 14:03:01,782 plugins plugin loaded: plugins.dedup.DedupPlugin
+2026-11-14 14:03:01,782 config config now: {'interval': 5, 'metrics': ['cpu', 'memory', 'disk read', 'disk write', 'net in', 'net out'], 'plugins': ['plugins.dedup.DedupPlugin']}
+@@2026-11-14 14:03:01,871 config bad config ignored: Expecting value: line 1 column 1 (char 0)@@
+2026-11-14 14:03:02,789 plugins dedup: kept 6, dropped 0 (same value as last)
+$ kubectl get pod monitor-agent-0 -n monitor
+NAME              READY   STATUS    RESTARTS   AGE
+@@monitor-agent-0   1/1     Running   0          24s@@
+--- restore
+$ kubectl exec -n etcd etcd-0 -- etcdctl --endpoints=http://127.0.0.1:2379 put /monitor/config/monitor-agent-0 {"interval": 5, "metrics": ["cpu", "memory", "disk read", "disk write", "net in", "net out"], "plugins": ["plugins.dedup.DedupPlugin"]}
+OK

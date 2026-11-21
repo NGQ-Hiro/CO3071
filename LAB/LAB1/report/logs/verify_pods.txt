@@ -1,0 +1,13 @@
+$ kubectl get pods --all-namespaces
+NAMESPACE     NAME                                       READY   STATUS    RESTARTS   AGE
+@@kube-system   calico-kube-controllers-755986996d-pr2q6   1/1     Running   0          6m38s@@
+@@kube-system   calico-node-7l5j9                          1/1     Running   0          6m38s@@
+@@kube-system   calico-node-smh9l                          1/1     Running   0          93s@@
+@@kube-system   coredns-66bc5c9577-bs6k2                   1/1     Running   0          6m42s@@
+@@kube-system   coredns-66bc5c9577-w9k6l                   1/1     Running   0          6m42s@@
+@@kube-system   etcd-master                                1/1     Running   1          6m50s@@
+@@kube-system   kube-apiserver-master                      1/1     Running   1          6m50s@@
+@@kube-system   kube-controller-manager-master             1/1     Running   1          6m50s@@
+@@kube-system   kube-proxy-lbbz9                           1/1     Running   0          6m43s@@
+@@kube-system   kube-proxy-p48z2                           1/1     Running   0          93s@@
+@@kube-system   kube-scheduler-master                      1/1     Running   1          6m50s@@

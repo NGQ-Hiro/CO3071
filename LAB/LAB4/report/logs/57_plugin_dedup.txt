@@ -1,0 +1,6 @@
+$ sleep 22
+$ kubectl logs -n monitor monitor-agent-0 --since-time=2026-11-14T14:03:05Z
+@@2026-11-14 14:03:08,805 plugins dedup: kept 5, dropped 1 (same value as last)@@
+@@2026-11-14 14:03:14,812 plugins dedup: kept 5, dropped 1 (same value as last)@@
+@@2026-11-14 14:03:20,825 plugins dedup: kept 5, dropped 1 (same value as last)@@
+@@2026-11-14 14:03:26,835 plugins dedup: kept 5, dropped 1 (same value as last)@@

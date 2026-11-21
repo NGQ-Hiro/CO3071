@@ -1,0 +1,9 @@
+$ kubectl get pods -n kafka -o wide
+NAME      READY   STATUS    RESTARTS   AGE   IP              NODE     NOMINATED NODE   READINESS GATES
+@@kafka-0   1/1     Running   0          60s   10.244.171.68   worker   <none>           <none>@@
+@@kafka-1   1/1     Running   0          60s   10.244.219.70   master   <none>           <none>@@
+
+$ kubectl get pvc -n kafka
+NAME              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS
+@@datadir-kafka-0   Bound    pvc-9a536e4d-4072-4e4c-8927-06cadd3142d5   10Gi       RWO            local-path@@
+@@datadir-kafka-1   Bound    pvc-4c7520db-2511-44d8-872c-259406d10ffc   10Gi       RWO            local-path@@

@@ -1,0 +1,56 @@
+\section{Kubernetes}
+\noindent\textit{In all logs, the green bold lines are the proof that the step worked. / Trong mọi log, các dòng chữ xanh đậm là bằng chứng bước đó thành công.}
+
+\subsection{Environment}
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|l|l|l|}
+\hline
+\textbf{Node} & \textbf{Hostname} & \textbf{IP} & \textbf{OS} \\
+\hline
+Master & master & 192.168.64.2 & Ubuntu Server 24.04 LTS \\
+\hline
+Worker & worker & 192.168.64.3 & Ubuntu Server 24.04 LTS \\
+\hline
+\end{tabular}
+\caption{Machines used in the lab}
+\end{table}
+
+\subsection{Master node}
+\subsubsection{Prepare the system}
+Disable swap, SELinux, firewall; set hostname; edit \texttt{/etc/hosts}; create \texttt{k8s.conf} files.
+\logfile{master_01_prepare.txt}{Master: swap, firewall, hostname, /etc/hosts, sysctl}
+\noindent Swap is \texttt{0B}; firewall is stopped; \texttt{master} and \texttt{worker} are in \texttt{/etc/hosts}; kernel modules and \texttt{ip\_forward = 1} are set.
+
+\subsubsection{Install containerd, kubelet, kubeadm, kubectl}
+\logfile{master_02_install.txt}{Master: install containerd and Kubernetes tools (key lines only)}
+\noindent Containerd is installed with \texttt{pause:3.10.1} and \texttt{SystemdCgroup = true}; the service is \texttt{active}; \texttt{kubeadm}, \texttt{kubectl} and \texttt{kubelet} are \texttt{v1.34.12}.
+
+\subsubsection{Initialize the control plane}
+\logfile{master_03_kubeadm_init.txt}{Master: kubeadm init (key lines only, join command hidden)}
+\noindent Kubelet, controller-manager, scheduler and apiserver are healthy; CoreDNS and kube-proxy are installed; the control plane \texttt{initialized successfully}. Pod range is \texttt{10.244.0.0/16}.
+
+\subsubsection{Calico CNI}
+\logfile{master_04_calico.txt}{Master: kubeconfig, taint, Calico (key lines only)}
+\noindent The control-plane taint is removed (\texttt{node/master untainted}); Calico uses the pod range \texttt{10.244.0.0/16}; the Calico DaemonSet and controller are created. After 2 minutes: master is \texttt{Ready}, all kube-system pods are \texttt{Running}.
+
+\subsection{Worker node}
+\logfile{worker_01_prepare_install.txt}{Worker: same preparation and installation as master (key lines only)}
+\noindent Same result as the master: swap \texttt{0B}, firewall stopped, hostname \texttt{worker}, containerd \texttt{active}, Kubernetes tools \texttt{v1.34.12}.
+\logfile{worker_02_join.txt}{Worker: kubeadm join (key lines only, join command hidden)}
+\noindent The kubelet is healthy and the worker \texttt{has joined the cluster}.
+
+\subsection{Verify the cluster}
+\logfile{verify_nodes.txt}{kubectl get nodes}
+\logfile{verify_pods.txt}{kubectl get pods --all-namespaces}
+\noindent Master and worker are \texttt{Ready}; all pods are \texttt{Running}, with a \texttt{calico-node} and \texttt{kube-proxy} on each node.
+\logfile{verify_nodes_wide.txt}{kubectl get nodes -o wide: both nodes Ready, with IP, OS and runtime}
+
+\subsection{Test with Nginx}
+\begin{lstlisting}[caption={Deploy Nginx}]
+kubectl create deployment web-app --image nginx --replicas 2
+kubectl expose deployment web-app --type NodePort --port 80
+\end{lstlisting}
+\logfile{nginx_svc_pods.txt}{kubectl get svc web-app / kubectl get pods -o wide}
+\noindent The service is \texttt{NodePort 31482}; two pods are \texttt{Running}, one on \texttt{master} and one on \texttt{worker}.
+\shot{nginx.png}{Nginx homepage opened in the browser at 192.168.64.3:31482 (worker NodePort)}

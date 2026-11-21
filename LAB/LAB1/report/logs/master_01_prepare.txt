@@ -1,0 +1,33 @@
++ swapoff -a
++ sed -i '/^[^#].*swap/ s/^/#/' /etc/fstab
++ free -h
+               total        used        free      shared  buff/cache   available
+Mem:           3.8Gi       332Mi       2.7Gi       5.2Mi       920Mi       3.5Gi
+@@Swap:             0B          0B          0B@@
++ ufw disable
+@@Firewall stopped and disabled on system startup@@
++ systemctl disable ufw.service
++ hostnamectl set-hostname master
++ sed -i '/^192.168.64.[23] /d' /etc/hosts
++ echo '192.168.64.2 master
+@@192.168.64.3 worker'@@
+@@192.168.64.2 master@@
+@@192.168.64.3 worker@@
++ cat /etc/hosts
+127.0.0.1 localhost
+127.0.1.1 master
+
+@@192.168.64.2 master@@
+@@192.168.64.3 worker@@
+@@overlay@@
+@@br_netfilter@@
+@@net.bridge.bridge-nf-call-iptables = 1@@
+@@net.ipv4.ip_forward = 1@@
+@@net.bridge.bridge-nf-call-ip6tables = 1@@
++ modprobe overlay
++ modprobe br_netfilter
++ sysctl --system
++ grep -E 'ip_forward|bridge-nf'
+@@net.bridge.bridge-nf-call-iptables = 1@@
+@@net.ipv4.ip_forward = 1@@
+@@net.bridge.bridge-nf-call-ip6tables = 1@@

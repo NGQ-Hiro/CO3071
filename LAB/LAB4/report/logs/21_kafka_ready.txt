@@ -1,0 +1,15 @@
+$ kubectl rollout status sts/kafka -n kafka --timeout=600s
+Waiting for 3 pods to be ready...
+Waiting for 2 pods to be ready...
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 3 new pods have been updated...
+$ kubectl get pods -n kafka -o wide
+NAME      READY   STATUS    RESTARTS   AGE   IP              NODE     NOMINATED NODE   READINESS GATES
+@@kafka-0   1/1     Running   0          9s    10.244.171.78   worker   <none>           <none>@@
+@@kafka-1   1/1     Running   0          9s    10.244.219.78   master   <none>           <none>@@
+@@kafka-2   1/1     Running   0          9s    10.244.171.79   worker   <none>           <none>@@
+$ kubectl get pvc -n kafka
+NAME              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+@@datadir-kafka-0   Bound    pvc-6cda8aa4-db26-4fc8-abba-923f9ad67ff7   2Gi        RWO            local-path     <unset>                 9s@@
+@@datadir-kafka-1   Bound    pvc-144ae102-8a2d-4077-882c-51c729fc29d8   2Gi        RWO            local-path     <unset>                 9s@@
+@@datadir-kafka-2   Bound    pvc-892e1e07-6c3c-443e-957e-45f1de954718   2Gi        RWO            local-path     <unset>                 9s@@

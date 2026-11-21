@@ -1,0 +1,25 @@
+flowchart TB
+  B["Browser<br/>:30080"]
+  U["Admin<br/>kubectl exec etcd-0<br/>etcdctl put"]
+  subgraph mon["namespace monitor"]
+    A["monitor-agent-0..2<br/>StatefulSet<br/>collect + plugins"]
+    S["monitor-server<br/>gRPC + Kafka bridge"]
+    W["analyze-app<br/>Flask web page"]
+  end
+  subgraph kf["namespace kafka"]
+    K[("Kafka 3 brokers<br/>topics: metrics, commands")]
+  end
+  subgraph et["namespace etcd"]
+    E[("etcd<br/>/monitor/config/host<br/>/monitor/heartbeat/host")]
+  end
+  A -- "gRPC stream: metrics" --> S
+  S -- "command" --> A
+  S -- "produce metrics" --> K
+  K -- "consume metrics" --> W
+  W -- "produce commands" --> K
+  K -- "consume commands" --> S
+  B -- "HTTP /data, /command" --> W
+  E -- "watch config" --> A
+  A -- "heartbeat (lease TTL 5 s)" --> E
+  E -- "watch heartbeat" --> S
+  U -- "update config" --> E

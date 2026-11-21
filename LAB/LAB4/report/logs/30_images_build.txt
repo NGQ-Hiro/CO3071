@@ -1,0 +1,6 @@
+no docker on this VM: images were built on the Mac (docker build, linux/arm64) and copied to /tmp/lab4-images.tar
+$ ls -l /tmp/lab4-images.tar
+-rw------- 1 hieu hieu 296466432 Nov 14 13:52 /tmp/lab4-images.tar
+@@analyze-app:0.2 prebuilt-on-mac@@
+@@monitor-agent:0.2 prebuilt-on-mac@@
+@@monitor-server:0.2 prebuilt-on-mac@@

@@ -1,0 +1,33 @@
+\documentclass[a4paper]{article}
+
+% ====== PREAMBLE ======
+\input{preamble/packages}
+\input{preamble/format}
+\input{preamble/header_footer}
+\input{preamble/acronyms_symbols}
+
+\begin{document}
+
+% ====== TITLE PAGE ======
+\input{content/titlepage}
+
+\pagebreak
+\tableofcontents
+% \pagebreak
+% \addcontentsline{toc}{section}{\listfigurename}
+% \addcontentsline{toc}{section}{\listtablename}
+% \listoffigures
+% \listoftables
+\pagebreak
+\include{content/member_list.tex}
+% ====== GLOSSARIES ======
+% \printunsrtglossary[type={symbols}, title={Danh sách ký hiệu}]
+% \printunsrtglossary[type={abbreviations}, title={Danh sách từ viết tắt}]
+% \pagebreak
+
+
+% ====== MAIN CONTENT ======
+\input{content/k8s}
+\input{content/kafka}
+
+\end{document}

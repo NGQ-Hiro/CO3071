@@ -1,0 +1,4 @@
+$ curl -X POST http://192.168.64.2:30080/command  {hostname: monitor-agent-0, name: rm}
+{"error":"name must be one of ['date', 'hostname', 'uptime']"}
+
+@@HTTP 400@@

@@ -1,0 +1,27 @@
+$ free -h | grep Swap
+@@Swap:             0B          0B          0B@@
+$ sudo ufw disable
+@@Firewall stopped and disabled on system startup@@
+$ hostname; cat /etc/hosts
+worker
+127.0.1.1 worker
+@@192.168.64.2 master@@
+@@192.168.64.3 worker@@
+$ sysctl --system | grep -E "ip_forward|bridge-nf"
+@@net.bridge.bridge-nf-call-iptables = 1@@
+@@net.ipv4.ip_forward = 1@@
+@@net.bridge.bridge-nf-call-ip6tables = 1@@
+$ grep -nE "sandbox =|SystemdCgroup" /etc/containerd/config.toml
+@@28:      sandbox = 'registry.k8s.io/pause:3.10.1'@@
+@@89:            SystemdCgroup = true@@
+
+$ systemctl is-active containerd
+@@active@@
+$ containerd --version
+@@containerd containerd v2.4.2@@
+$ kubeadm version -o short
+@@v1.34.12@@
+$ kubectl version --client
+@@Client Version: v1.34.12@@
+$ kubelet --version
+@@Kubernetes v1.34.12@@

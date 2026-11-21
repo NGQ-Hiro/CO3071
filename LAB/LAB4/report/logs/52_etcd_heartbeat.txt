@@ -1,0 +1,7 @@
+$ kubectl exec -n etcd etcd-0 -- etcdctl --endpoints=http://127.0.0.1:2379 get --prefix /monitor/heartbeat/
+@@/monitor/heartbeat/monitor-agent-0@@
+{"status": "alive", "ts": 1794664950.2067752}
+@@/monitor/heartbeat/monitor-agent-1@@
+{"status": "alive", "ts": 1794664950.6348567}
+@@/monitor/heartbeat/monitor-agent-2@@
+{"status": "alive", "ts": 1794664948.8101656}

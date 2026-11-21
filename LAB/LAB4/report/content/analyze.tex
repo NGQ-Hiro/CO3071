@@ -1,0 +1,6 @@
+\section{Analyze app (web page)}
+\logfile{60_analyze_deploy.txt}{Deploy analyze-app}
+\noindent The pod is \texttt{Running} and the Service is a NodePort on 30080.
+\logfile{61_analyze_data.txt}{curl /data}
+\noindent The app consumed metrics from Kafka and returns them as JSON for each host.
+\shot{analyze_page.png}{Web page at 192.168.64.2:30080: stat tiles, load per agent, one chart per metric, agent filter, command buttons}

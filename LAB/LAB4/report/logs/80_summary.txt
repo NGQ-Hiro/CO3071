@@ -1,0 +1,11 @@
+NAMESPACE            NAME                                       READY   STATUS    RESTARTS      AGE   IP               NODE     NOMINATED NODE   READINESS GATES
+@@etcd                 etcd-0                                     1/1     Running   0             47m   10.244.171.73    worker   <none>           <none>@@
+@@kafka                kafka-0                                    1/1     Running   0             39m   10.244.171.78    worker   <none>           <none>@@
+@@kafka                kafka-1                                    1/1     Running   0             39m   10.244.219.78    master   <none>           <none>@@
+@@kafka                kafka-2                                    1/1     Running   0             39m   10.244.171.79    worker   <none>           <none>@@
+@@kube-system          etcd-master                                1/1     Running   2 (66m ago)   18d   192.168.64.2     master   <none>           <none>@@
+@@monitor              analyze-app-7cb768f7d4-7gk4z               1/1     Running   0             41s   10.244.171.116   worker   <none>           <none>@@
+@@monitor              monitor-agent-0                            1/1     Running   0             87s   10.244.171.115   worker   <none>           <none>@@
+@@monitor              monitor-agent-1                            1/1     Running   0             87s   10.244.219.88    master   <none>           <none>@@
+@@monitor              monitor-agent-2                            1/1     Running   0             8s    10.244.171.117   worker   <none>           <none>@@
+@@monitor              monitor-server-5bf694df8-g46cw             1/1     Running   0             88s   10.244.171.114   worker   <none>           <none>@@

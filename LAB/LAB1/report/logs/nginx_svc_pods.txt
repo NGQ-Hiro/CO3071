@@ -1,0 +1,8 @@
+$ kubectl get svc web-app
+NAME      TYPE       CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+@@web-app   NodePort   10.105.105.180   <none>        80:31482/TCP   11s@@
+
+$ kubectl get pods -o wide
+NAME                      READY   STATUS    RESTARTS   AGE   IP              NODE     NOMINATED NODE   READINESS GATES
+@@web-app-c8b4f854b-47ccn   1/1     Running   0          11s   10.244.171.65   worker   <none>           <none>@@
+@@web-app-c8b4f854b-mx48l   1/1     Running   0          11s   10.244.219.68   master   <none>           <none>@@

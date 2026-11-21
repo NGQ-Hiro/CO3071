@@ -1,0 +1,19 @@
++ apt install containerd.io -y
+@@Setting up containerd.io (2.4.2-3~ubuntu.24.04~noble) ...@@
++ grep -nE 'sandbox =|SystemdCgroup' /etc/containerd/config.toml
+@@28:      sandbox = 'registry.k8s.io/pause:3.10.1'@@
+@@89:            SystemdCgroup = true@@
++ systemctl enable containerd
++ apt install kubelet kubeadm kubectl -y
++ systemctl enable kubelet
+
+$ systemctl is-active containerd
+@@active@@
+$ containerd --version
+@@containerd containerd v2.4.2@@
+$ kubeadm version -o short
+@@v1.34.12@@
+$ kubectl version --client
+@@Client Version: v1.34.12@@
+$ kubelet --version
+@@Kubernetes v1.34.12@@

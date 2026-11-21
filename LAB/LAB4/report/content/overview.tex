@@ -1,0 +1,44 @@
+\section{Overview}
+\noindent\textit{In all logs, the green bold lines are the proof that the step worked. Every log is made by \texttt{scripts/run\_demo.sh}, one step at a time. A step is marked PASS only if its proof lines appear.}
+
+\subsection{Architecture}
+\begin{figure}[H]
+\centering
+\includegraphics[height=0.62\textheight]{images/architecture.pdf}
+\caption{Lab 4 architecture}
+\end{figure}
+
+\noindent The system has three parts that run in one Kubernetes cluster. The \textbf{monitor agents} collect CPU, memory, disk and network data and send it to the \textbf{monitor server} over a gRPC stream. The server puts the data in \textbf{Kafka}, and the \textbf{analyze app} reads it from Kafka and shows it on a web page. When a user clicks a command button, the analyze app writes the command to a second Kafka topic. The server reads it and sends it down the gRPC stream to the chosen agent, which runs it and returns the result. \textbf{etcd} stores one config key and one heartbeat key for each agent. The agent watches its config key, so a new config applies without a restart. The admin writes a new config with \texttt{kubectl exec} into the etcd pod and \texttt{etcdctl put}. The heartbeat key has a 5 s lease, so the server sees at once when an agent stops.
+
+\subsection{Services and namespaces}
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|l|l|l|}
+\hline
+\textbf{Service} & \textbf{Kind} & \textbf{Namespace} & \textbf{Section} \\
+\hline
+etcd & StatefulSet, 1 pod & \texttt{etcd} & 2 \\
+\hline
+Kafka & StatefulSet, 3 brokers & \texttt{kafka} & 3 \\
+\hline
+gRPC server & Deployment, 1 pod & \texttt{monitor} & 5 \\
+\hline
+Monitor agent & StatefulSet, 3 pods & \texttt{monitor} & 6 \\
+\hline
+Analyze app & Deployment, 1 pod, NodePort 30080 & \texttt{monitor} & 7 \\
+\hline
+\end{tabular}
+\caption{Services of the monitoring tool}
+\end{table}
+
+\subsection{Environment and start check}
+\logfile{00_nodes.txt}{kubectl get nodes -o wide}
+\noindent Master (\texttt{192.168.64.2}) and worker (\texttt{192.168.64.3}) are \texttt{Ready}.
+\logfile{01_storage.txt}{local-path StorageClass (etcd and Kafka need it)}
+\noindent The \texttt{local-path} StorageClass exists.
+
+\subsection{How to repeat the proof}
+\begin{lstlisting}[caption={Run all steps on the master VM}]
+report/scripts/run_demo.sh          # all steps, in order
+report/scripts/run_demo.sh 22 70    # only some steps
+\end{lstlisting}

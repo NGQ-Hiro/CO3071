@@ -1,0 +1,11 @@
+@@Received message: Hello Kafka 0 from test-topic [0] at offset 5@@
+@@Received message: Hello Kafka 1 from test-topic [0] at offset 6@@
+@@Received message: Hello Kafka 2 from test-topic [0] at offset 7@@
+@@Received message: Hello Kafka 3 from test-topic [0] at offset 8@@
+@@Received message: Hello Kafka 4 from test-topic [0] at offset 9@@
+@@Received message: Hello Kafka 7 from test-topic [0] at offset 10@@
+@@Received message: Hello Kafka 5 from test-topic [1] at offset 5@@
+@@Received message: Hello Kafka 6 from test-topic [1] at offset 6@@
+@@Received message: Hello Kafka 8 from test-topic [1] at offset 7@@
+@@Received message: Hello Kafka 9 from test-topic [1] at offset 8@@
+Stopping consumer

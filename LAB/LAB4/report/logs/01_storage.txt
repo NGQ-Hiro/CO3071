@@ -1,0 +1,5 @@
+$ kubectl rollout status deploy/local-path-provisioner -n local-path-storage --timeout=120s
+@@deployment "local-path-provisioner" successfully rolled out@@
+$ kubectl get sc
+NAME         PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+@@local-path   rancher.io/local-path   Delete          WaitForFirstConsumer   false                  18d@@

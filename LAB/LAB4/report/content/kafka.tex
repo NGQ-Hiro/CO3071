@@ -1,0 +1,10 @@
+\section{Apache Kafka (3 brokers)}
+\subsection{Deploy}
+\logfile{20_kafka_apply.txt}{kubectl apply -f kafka/kafka.yaml}
+\noindent The ConfigMap, Service and StatefulSet are created.
+\logfile{21_kafka_ready.txt}{kubectl get pods / pvc -n kafka}
+\noindent \texttt{kafka-0}, \texttt{-1} and \texttt{-2} are \texttt{Running}, and the 3 volumes are \texttt{Bound}.
+
+\subsection{Topics}
+\logfile{22_kafka_topics.txt}{Create and describe topics metrics and commands}
+\noindent \texttt{metrics} has 3 partitions and \texttt{commands} has 1 partition. Both have 3 replicas, and the in-sync replicas list shows all 3 brokers.

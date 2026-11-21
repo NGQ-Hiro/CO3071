@@ -1,0 +1,15 @@
+$ kubectl apply -f grpc-server/k8s.yaml
+namespace/monitor unchanged
+deployment.apps/monitor-server configured
+service/monitor-server unchanged
+$ kubectl rollout status deploy/monitor-server -n monitor --timeout=180s
+Waiting for deployment "monitor-server" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "monitor-server" rollout to finish: 1 old replicas are pending termination...
+deployment "monitor-server" successfully rolled out
+$ sleep 5
+$ kubectl logs -n monitor deploy/monitor-server --tail=15
+Found 2 pods, using pod/monitor-server-6f8749dfd4-ktgvm
+@@gRPC server running on :50051@@
+2026-11-14 13:58:04,729 heartbeat agent monitor-agent-1 is alive
+2026-11-14 13:58:04,919 heartbeat agent monitor-agent-0 is alive
+2026-11-14 13:58:05,026 heartbeat agent monitor-agent-2 is alive

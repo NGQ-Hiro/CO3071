@@ -1,0 +1,9 @@
+$ kubectl exec -n kafka kafka-0 -- /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic metrics --from-beginning --max-messages 6 --timeout-ms 30000
+The consumer rebalance protocol (KIP-848) is production-ready! Set group.protocol=consumer to try it out. See https://kafka.apache.org/documentation/#consumer_rebalance_protocol
+@@{"time": 1794663037.5909336, "hostname": "monitor-agent-2", "metric": "cpu", "value": 50.0}@@
+@@{"time": 1794663037.5909336, "hostname": "monitor-agent-2", "metric": "memory", "value": 36.85}@@
+@@{"time": 1794663037.5909336, "hostname": "monitor-agent-2", "metric": "disk read", "value": 280.0}@@
+@@{"time": 1794663037.5909336, "hostname": "monitor-agent-2", "metric": "disk write", "value": 1432.0}@@
+@@{"time": 1794663037.5909336, "hostname": "monitor-agent-2", "metric": "net in", "value": 3.49}@@
+@@{"time": 1794663037.5909336, "hostname": "monitor-agent-2", "metric": "net out", "value": 3.08}@@
+Processed a total of 6 messages

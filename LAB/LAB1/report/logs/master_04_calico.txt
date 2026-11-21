@@ -1,0 +1,12 @@
++ cp -f /etc/kubernetes/admin.conf /home/hieu/.kube/config
++ kubectl taint nodes master node-role.kubernetes.io/control-plane:NoSchedule-
+@@node/master untainted@@
++ sed -i 's|# - name: CALICO_IPV4POOL_CIDR|- name: CALICO_IPV4POOL_CIDR|; s|#   value: "192.168.0.0/16"|  value: "10.244.0.0/16"|' calico.yaml
++ grep -n -A1 CALICO_IPV4POOL_CIDR calico.yaml
+@@4800:            - name: CALICO_IPV4POOL_CIDR@@
+@@4801-              value: "10.244.0.0/16"@@
++ kubectl apply -f calico.yaml
+@@configmap/calico-config created@@
+@@daemonset.apps/calico-node created@@
+@@deployment.apps/calico-kube-controllers created@@
+... (CRDs, roles, service accounts created: 28 more lines)

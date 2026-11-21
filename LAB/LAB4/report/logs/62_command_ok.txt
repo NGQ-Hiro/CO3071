@@ -1,0 +1,7 @@
+$ curl -X POST http://192.168.64.2:30080/command  {hostname: monitor-agent-0, name: uptime}
+{"sent":{"hostname":"monitor-agent-0","id":"f9c9ea0e","name":"uptime"}}
+
+@@HTTP 200@@
+$ sleep 6
+$ kubectl logs -n monitor pod/monitor-server-5bf694df8-g46cw --since-time=2026-11-14T14:04:23Z
+@@[monitor-agent-0] result 63b9a81c exit=0: 14:04:23 up  1:06,  0 users,  load average: 0.52, 0.82, 0.80@@
