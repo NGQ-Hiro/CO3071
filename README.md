@@ -1,10 +1,10 @@
 # CO3071
 
-Course work for HK261. This repo has two parts.
+Course work for CO3071 (HK261). This repo has two parts.
 
 ```
 CO3071/
-├── Assignment/   Streaming big data demo (Viettel)
+├── Assignment/   Course assignment
 └── LAB/          Course labs
     ├── LAB1/
     ├── LAB2/
@@ -14,7 +14,7 @@ CO3071/
 
 | Folder | What it is | Details |
 |---|---|---|
-| `Assignment/` | Streaming pipeline: Eventsim, Kafka, Spark Streaming, Airflow, dbt, Superset, monitoring | [Assignment/Readme.md](Assignment/Readme.md) |
+| `Assignment/` | The assignment for CO3071 | [Assignment/Readme.md](Assignment/Readme.md) |
 | `LAB/` | Lab work, one folder per lab | each lab folder has its own README |
 
 ## Notes
