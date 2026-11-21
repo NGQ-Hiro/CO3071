@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitor
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: monitor-server
+  namespace: monitor
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: monitor-server
+  template:
+    metadata:
+      labels:
+        app: monitor-server
+    spec:
+      containers:
+      - name: server
+        image: monitor-server:0.3
+        imagePullPolicy: IfNotPresent  # image is loaded on the nodes by hand, there is no registry
+        stdin: true  # debug: kubectl -n monitor attach -i deploy/monitor-server, then type "status"
+        ports:
+        - containerPort: 50051
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: monitor-server
+  namespace: monitor
+spec:
+  selector:
+    app: monitor-server
+  ports:
+  - port: 50051
+    targetPort: 50051

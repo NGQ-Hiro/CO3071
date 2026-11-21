@@ -1,0 +1,64 @@
+# Each agent pod simulates one node. Its hostname is the pod name (unique).
+# Scale the fake nodes with: kubectl -n monitor scale deploy/monitor-agent --replicas=5
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitor
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: monitor-server
+  namespace: monitor
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: monitor-server
+  template:
+    metadata:
+      labels:
+        app: monitor-server
+    spec:
+      containers:
+      - name: server
+        image: monitor:0.1
+        imagePullPolicy: IfNotPresent  # image is loaded on the nodes by hand, there is no registry
+        command: ["python", "server.py"]
+        stdin: true  # lets you type "<pod-name> uptime" with: kubectl -n monitor attach -i deploy/monitor-server
+        ports:
+        - containerPort: 50051
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: monitor-server
+  namespace: monitor
+spec:
+  selector:
+    app: monitor-server
+  ports:
+  - port: 50051
+    targetPort: 50051
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: monitor-agent
+  namespace: monitor
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: monitor-agent
+  template:
+    metadata:
+      labels:
+        app: monitor-agent
+    spec:
+      containers:
+      - name: agent
+        image: monitor:0.1
+        imagePullPolicy: IfNotPresent
+        command: ["python", "agent.py"]
+        args: ["--server", "monitor-server:50051", "--interval", "5"]

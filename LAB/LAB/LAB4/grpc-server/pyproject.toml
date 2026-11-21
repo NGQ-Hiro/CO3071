@@ -1,0 +1,15 @@
+[project]
+name = "monitor-server"
+version = "0.1.0"
+description = "Lab 4: gRPC server, bridge between the agents and Kafka"
+requires-python = ">=3.10,<3.11"  # grpcio 1.48.2 has no wheels for newer Python
+dependencies = [
+    "protobuf==3.20.3",
+    "grpcio==1.48.2",
+    "grpcio-tools==1.48.2",
+    "etcd3==0.12.0",
+    "confluent-kafka",
+]
+
+[tool.uv]
+package = false  # scripts only, nothing to build

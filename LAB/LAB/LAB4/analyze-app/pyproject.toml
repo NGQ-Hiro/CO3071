@@ -1,0 +1,9 @@
+[project]
+name = "analyze-app"
+version = "0.1.0"
+description = "Lab 4: reads metrics from Kafka, shows them on a web page, sends commands to Kafka"
+requires-python = ">=3.10,<3.11"
+dependencies = ["confluent-kafka", "flask"]
+
+[tool.uv]
+package = false  # scripts only, nothing to build

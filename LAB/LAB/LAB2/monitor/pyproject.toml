@@ -1,0 +1,13 @@
+[project]
+name = "monitor"
+version = "0.1.0"
+description = "Lab 2: gRPC monitoring agent and server"
+requires-python = ">=3.10,<3.11"  # grpcio 1.48.2 has no wheels for newer Python
+dependencies = [
+    "protobuf==3.20.3",
+    "grpcio==1.48.2",
+    "grpcio-tools==1.48.2",
+]
+
+[tool.uv]
+package = false  # scripts only, nothing to build

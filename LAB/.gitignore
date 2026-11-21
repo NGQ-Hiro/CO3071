@@ -1,0 +1,12 @@
+**/graphify-out/
+**/iso/
+**/.DS_Store
+**/.venv/
+**/__pycache__/
+**/logs/
+**/report/
+
+# secrets and course handouts: never commit
+.env
+**/vm-notes.md
+*.pdf

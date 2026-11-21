@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor</title>
+<style>
+  /* Grafana dark look */
+  :root { --bg:#111217; --panel:#181b1f; --line:#2c3235; --text:#ccccdc; --muted:#8e93a1; --g:#73bf69; --y:#f2cc0c; --o:#ff9830; --r:#f2495c; --b:#5794f2; }
+  * { box-sizing: border-box; }
+  body { font-family: Inter, system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--text); font-size: 13px; }
+  .nav { background: var(--panel); border-bottom: 1px solid var(--line); padding: 10px 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .nav h1 { font-size: 16px; font-weight: 500; margin: 0; color: #fff; }
+  .nav .sp { flex: 1; }
+  .tag { border: 1px solid var(--line); border-radius: 3px; padding: 3px 8px; color: var(--muted); }
+  .tag.live::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--g); margin-right: 6px; animation: p 2s infinite; }
+  @keyframes p { 50% { opacity: .3; } }
+  select, button { background: #0b0c0e; color: var(--text); border: 1px solid var(--line); border-radius: 3px; padding: 4px 10px; font-size: 13px; }
+  button { cursor: pointer; } button:hover { border-color: var(--b); color: #fff; }
+  #msg { color: var(--muted); }
+  main { padding: 16px; display: grid; gap: 16px; }
+
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 2px; min-width: 0; }
+  .panel > h2 { margin: 0; padding: 8px 12px; font-size: 13px; font-weight: 500; color: #fff; display: flex; justify-content: space-between; }
+  .panel > h2 span { color: var(--muted); font-weight: 400; }
+  .body { padding: 4px 12px 12px; }
+
+  #stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; }
+  .stat .val { font-size: 38px; font-weight: 500; text-align: center; padding: 14px 0 4px; }
+  .stat .val small { font-size: 16px; color: var(--muted); font-weight: 400; margin-left: 3px; }
+  .stat .sub { text-align: center; color: var(--muted); padding-bottom: 14px; }
+
+  .gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .bg { display: grid; grid-template-columns: 150px 1fr; gap: 6px 10px; align-items: center; }
+  .bg .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bg .track { position: relative; height: 22px; background: #0b0c0e; border: 1px solid var(--line); }
+  .bg .fill { height: 100%; width: 0; transition: width .5s, background .5s; opacity: .9; }
+  .bg .num { position: absolute; inset: 0; display: flex; align-items: center; padding-left: 8px; color: #fff; font-weight: 500; text-shadow: 0 0 3px #000; }
+
+  #charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }
+  .chartbox { position: relative; height: 210px; }
+  table.leg { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12px; }
+  table.leg th { color: var(--muted); font-weight: 500; text-align: right; padding: 2px 4px; }
+  table.leg th:first-child, table.leg td:first-child { text-align: left; }
+  table.leg td { text-align: right; padding: 2px 4px; font-variant-numeric: tabular-nums; }
+  table.leg i { display: inline-block; width: 10px; height: 3px; margin-right: 6px; vertical-align: middle; }
+</style>
+</head>
+<body>
+<div class="nav">
+  <h1>Monitor / Agents overview</h1>
+  <span class="tag">agents &rarr; gRPC &rarr; Kafka &rarr; here</span>
+  <span class="sp"></span>
+  <b>Agent</b>
+  <select id="host"></select>
+  <button data-cmd="uptime">uptime</button>
+  <button data-cmd="date">date</button>
+  <button data-cmd="hostname">hostname</button>
+  <span id="msg"></span>
+  <span class="tag" id="clock">-</span>
+  <span class="tag live">refresh 2s</span>
+</div>
+<main>
+  <div id="stats"></div>
+  <div class="panel"><h2>Current load per agent <span>bar gauge</span></h2><div class="body gauges" id="gauges"></div></div>
+  <div id="charts"></div>
+</main>
+
+<script src="/static/chart.umd.min.js"></script>
+<script>
+// Grafana "classic palette"
+const COLORS = ["#7eb26d", "#eab839", "#6ed0e0", "#ef843c", "#e24d42", "#1f78c1", "#ba43a9", "#705da0"];
+const METRICS = {  // cpu and memory are %, the rest KB/s
+  "cpu":        { title: "CPU usage",    unit: "%",    max: 100 },
+  "memory":     { title: "Memory usage", unit: "%",    max: 100 },
+  "disk read":  { title: "Disk read",    unit: "KB/s" },
+  "disk write": { title: "Disk write",   unit: "KB/s" },
+  "net in":     { title: "Network in",   unit: "KB/s" },
+  "net out":    { title: "Network out",  unit: "KB/s" },
+};
+const OLD_AFTER = 15;   // seconds without a metric = agent looks down
+const charts = {}, hostColor = {};
+let lastData = null;
+
+Chart.defaults.color = "#8e93a1";
+Chart.defaults.font.size = 11;
+const crosshair = { id: "crosshair", afterDatasetsDraw(c) {
+  const a = c.tooltip && c.tooltip.getActiveElements();
+  if (!a || !a.length) return;
+  const x = a[0].element.x, { top, bottom } = c.chartArea, g = c.ctx;
+  g.save(); g.strokeStyle = "rgba(204,204,220,.35)"; g.beginPath(); g.moveTo(x, top); g.lineTo(x, bottom); g.stroke(); g.restore();
+} };
+
+const colorOf = h => hostColor[h] || (hostColor[h] = COLORS[Object.keys(hostColor).length % COLORS.length]);
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+const tlabel = v => new Date(v * 1000).toLocaleTimeString([], { hour12: false });
+const fmt = v => v === null || v === undefined || isNaN(v) ? "-" : v >= 100 ? v.toFixed(0) : v.toFixed(1);
+// threshold colour: green < 70, orange < 85, red
+const level = v => v >= 85 ? "var(--r)" : v >= 70 ? "var(--o)" : "var(--g)";
+const last = a => a && a.length ? a[a.length - 1][1] : null;
+const mean = a => a.reduce((s, p) => s + p[1], 0) / a.length;
+const max = a => Math.max(...a.map(p => p[1]));
+
+function panel(parent, title, unit, bodyHtml) {
+  const el = document.createElement("div");
+  el.className = "panel";
+  el.innerHTML = `<h2><b></b><span></span></h2><div class="body">${bodyHtml}</div>`;
+  el.querySelector("b").textContent = title;
+  el.querySelector("span").textContent = unit;
+  parent.appendChild(el);
+  return el;
+}
+
+function chartFor(metric) {
+  if (charts[metric]) return charts[metric];
+  const info = METRICS[metric] || { title: metric, unit: "" };
+  const el = panel(document.getElementById("charts"), info.title, info.unit,
+    `<div class="chartbox"><canvas></canvas></div>
+     <table class="leg"><thead><tr><th></th><th>last</th><th>mean</th><th>max</th></tr></thead><tbody></tbody></table>`);
+  const ch = new Chart(el.querySelector("canvas"), {
+    type: "line",
+    data: { datasets: [] },
+    plugins: [crosshair],
+    options: {
+      animation: false, parsing: false, maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      elements: { point: { radius: 0, hoverRadius: 4 }, line: { borderWidth: 1.5, tension: 0, fill: true } },
+      scales: {
+        x: { type: "linear", ticks: { maxTicksLimit: 7, callback: tlabel }, grid: { color: "rgba(204,204,220,.07)" }, border: { display: false } },
+        y: { beginAtZero: true, max: info.max, grid: { color: "rgba(204,204,220,.07)" }, border: { display: false },
+             ticks: { callback: v => v + (info.unit === "%" ? "%" : "") } },
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: { backgroundColor: "#0b0c0e", borderColor: "#2c3235", borderWidth: 1, titleColor: "#ccccdc",
+          callbacks: { title: i => tlabel(i[0].parsed.x), label: c => `${c.dataset.label}: ${fmt(c.parsed.y)} ${info.unit}` } },
+      },
+    },
+  });
+  charts[metric] = { ch, el, info };
+  // keep the fixed order (cpu first) even if a metric shows up late
+  const box = document.getElementById("charts");
+  [...Object.keys(METRICS), ...Object.keys(charts).filter(k => !METRICS[k])]
+    .filter(k => charts[k]).forEach(k => box.appendChild(charts[k].el));
+  return charts[metric];
+}
+
+function gaugeRow(h) {
+  const id = "g-" + h;
+  let row = document.getElementById(id);
+  if (!row) {
+    row = document.createElement("div");
+    row.id = id; row.className = "bg";
+    row.innerHTML = `<div class="name"></div><div style="display:grid;gap:4px">
+      ${["cpu", "memory"].map(m => `<div class="track" data-m="${m}"><div class="fill"></div><div class="num"></div></div>`).join("")}</div>`;
+    row.querySelector(".name").textContent = h;
+    row.querySelector(".name").style.cssText = `border-left:3px solid ${colorOf(h)};padding-left:8px`;
+    document.getElementById("gauges").appendChild(row);
+  }
+  return row;
+}
+
+function stat(id, title, val, unit, color, sub) {
+  let el = document.getElementById(id);
+  if (!el) {
+    el = panel(document.getElementById("stats"), title, "", `<div class="val"></div><div class="sub"></div>`);
+    el.id = id; el.classList.add("stat");
+    el.querySelector(".body").style.padding = "0";
+  }
+  const v = el.querySelector(".val");
+  v.innerHTML = `${val}<small>${unit}</small>`; v.style.color = color;
+  el.querySelector(".sub").textContent = sub;
+}
+
+function render(d) {
+  lastData = d;
+  const all = Object.keys(d.hosts).sort();
+  all.forEach(colorOf);
+
+  // the select is a filter: "All" or one agent (the others are ignored everywhere)
+  const sel = document.getElementById("host"), cur = sel.value;
+  if (sel.options.length !== all.length + 1) {
+    sel.innerHTML = "";
+    sel.add(new Option("All agents", ""));
+    all.forEach(h => sel.add(new Option(h, h)));
+    if (all.includes(cur)) sel.value = cur;
+  }
+  const hosts = sel.value && all.includes(sel.value) ? [sel.value] : all;
+
+  // top stat tiles
+  let online = 0; const lastOf = (m) => hosts.map(h => last(d.hosts[h][m])).filter(v => v !== null);
+  hosts.forEach(h => {
+    const age = d.now - Math.max(...Object.values(d.hosts[h]).map(p => p[p.length - 1][0]));
+    if (age <= OLD_AFTER) online++;
+  });
+  const avg = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
+  const sum = a => a.reduce((s, v) => s + v, 0);
+  stat("s-on", "Agents online", online, ` / ${hosts.length}`, online === hosts.length ? "var(--g)" : online ? "var(--o)" : "var(--r)", "seen in last " + OLD_AFTER + "s");
+  const cpu = avg(lastOf("cpu")), mem = avg(lastOf("memory"));
+  stat("s-cpu", "CPU avg", fmt(cpu), "%", cpu === null ? "var(--muted)" : level(cpu), "all agents");
+  stat("s-mem", "Memory avg", fmt(mem), "%", mem === null ? "var(--muted)" : level(mem), "all agents");
+  stat("s-in", "Network in", fmt(sum(lastOf("net in"))), "KB/s", "var(--b)", "all agents");
+  stat("s-out", "Network out", fmt(sum(lastOf("net out"))), "KB/s", "var(--b)", "all agents");
+  document.getElementById("clock").textContent = new Date(d.now * 1000).toLocaleTimeString([], { hour12: false });
+
+  // bar gauges
+  all.forEach(h => { gaugeRow(h).style.display = hosts.includes(h) ? "grid" : "none"; });
+  hosts.forEach(h => {
+    const row = gaugeRow(h);
+    ["cpu", "memory"].forEach(m => {
+      const v = last(d.hosts[h][m]), t = row.querySelector(`.track[data-m="${m}"]`);
+      const f = t.querySelector(".fill");
+      f.style.width = v === null ? "0" : Math.min(100, v) + "%";
+      f.style.background = v === null ? "none" : level(v);
+      t.querySelector(".num").textContent = `${m === "cpu" ? "CPU" : "Memory"}  ${fmt(v)} %`;
+    });
+  });
+
+  // charts + table legend
+  const present = new Set(hosts.flatMap(h => Object.keys(d.hosts[h])));
+  const order = [...Object.keys(METRICS).filter(m => present.has(m)), ...[...present].filter(m => !METRICS[m])];
+  order.forEach(m => {
+    const { ch, el, info } = chartFor(m);
+    const hs = hosts.filter(h => d.hosts[h][m]);
+    ch.data.datasets = hs.map(h => ({
+      label: h, borderColor: colorOf(h),
+      backgroundColor: c => {  // fade from colour to transparent, like Grafana
+        const a = c.chart.chartArea; if (!a) return rgba(colorOf(h), .1);
+        const g = c.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom);
+        g.addColorStop(0, rgba(colorOf(h), .28)); g.addColorStop(1, rgba(colorOf(h), 0)); return g;
+      },
+      data: d.hosts[h][m].map(([t, v]) => ({ x: t, y: v })),
+    }));
+    ch.options.scales.x.max = d.now;
+    ch.update();
+    el.querySelector("tbody").innerHTML = hs.map(h => {
+      const a = d.hosts[h][m];
+      return `<tr><td><i style="background:${colorOf(h)}"></i>${h}</td><td>${fmt(last(a))}</td><td>${fmt(mean(a))}</td><td>${fmt(max(a))}</td></tr>`;
+    }).join("");
+  });
+}
+
+async function poll() {
+  try { render(await (await fetch("/data")).json()); document.getElementById("msg").textContent = ""; }
+  catch (e) { document.getElementById("msg").textContent = "no data: " + e; }
+}
+
+document.querySelectorAll("button[data-cmd]").forEach(b => b.onclick = async () => {
+  const host = document.getElementById("host").value;
+  if (!host) { document.getElementById("msg").textContent = "choose one agent first"; return; }
+  const r = await fetch("/command", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ hostname: host, name: b.dataset.cmd }),
+  });
+  document.getElementById("msg").textContent = r.ok ? `sent ${b.dataset.cmd} to ${host} (result in server log)` : "error: " + (await r.json()).error;
+});
+
+document.getElementById("host").onchange = () => lastData && render(lastData);
+poll();
+setInterval(poll, 2000);
+</script>
+</body>
+</html>

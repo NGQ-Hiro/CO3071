@@ -1,0 +1,42 @@
+# StatefulSet: pod names stay monitor-agent-0..2, so the etcd keys /monitor/config/<pod> stay valid.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitor
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: monitor-agent
+  namespace: monitor
+spec:
+  clusterIP: None
+  selector:
+    app: monitor-agent
+  ports:
+  - port: 9999  # not used, a StatefulSet only needs the Service to exist
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: monitor-agent
+  namespace: monitor
+spec:
+  serviceName: monitor-agent
+  replicas: 3
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: monitor-agent
+  template:
+    metadata:
+      labels:
+        app: monitor-agent
+    spec:
+      terminationGracePeriodSeconds: 3  # shortcut: python as PID 1 ignores SIGTERM, so a stop waits the full grace; upgrade: SIGTERM handler that revokes the lease
+      containers:
+      - name: agent
+        image: monitor-agent:0.3
+        imagePullPolicy: IfNotPresent  # image is loaded on the nodes by hand, there is no registry
+        command: ["python", "agent.py"]  # args alone would replace the Dockerfile CMD
+        args: ["--server", "monitor-server.monitor:50051", "--etcd", "etcd-0.etcd-service.etcd.svc.cluster.local"]
